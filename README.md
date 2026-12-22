@@ -4,7 +4,7 @@ Een website over de opleiding HBO-ICT, met informatie over de vakken en speciali
 
 ## Achtergrond
 
-Het was de bedoeling dat we naar De Haagse Hogeschool zouden gaan om daar lessen te volgen en projecten te maken. Uiteindelijk ging dat niet door. Daarom hebben we dit project in korte tijd moeten maken: we hadden er een week voor.
+Het was de bedoeling dat we naar De Haagse Hogeschool zouden gaan om daar lessen te volgen en projecten te maken. Uiteindelijk ging dat niet door. Daarom hebben we dit project in korte tijd moeten maken.
 
 ## Pagina's
 
