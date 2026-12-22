@@ -1,11 +1,6 @@
 <?php
 session_start();
 
-/* ------------------------------ Reset score when quiz starts ------------------------------ */
-if (!isset($_SESSION['score'])) {
-    $_SESSION['score'] = 0;
-}
-
 /* ------------------------------ Question database (30 unique questions) ------------------------------ */
 $questions = [
     [
@@ -368,24 +363,59 @@ while (count($questions) < 30) {
 
 $total = count($questions);
 
+/* ------------------------------ Nieuwe quiz starten (quiz.php zonder vraagnummer) ------------------------------ */
+if ($_SERVER["REQUEST_METHOD"] !== "POST" && !isset($_GET['q'])) {
+    $_SESSION['punten'] = []; // punten per vraag, 0 = fout of te laat
+    $_SESSION['total'] = $total;
+    $_SESSION['volgorde'] = [];
+
+    // Antwoorden per vraag in willekeurige volgorde zetten
+    foreach ($questions as $i => $question) {
+        $volgorde = array_keys($question['options']);
+        shuffle($volgorde);
+
+        // "Alle bovenstaande" moet altijd onderaan blijven staan
+        foreach ($question['options'] as $index => $option) {
+            if ($option[0] === "Alle bovenstaande") {
+                $volgorde = array_values(array_diff($volgorde, [$index]));
+                $volgorde[] = $index;
+            }
+        }
+        $_SESSION['volgorde'][$i] = $volgorde;
+    }
+}
+
 /* ------------------------------ Current question index ------------------------------ */
 $q = isset($_GET['q']) ? intval($_GET['q']) : 0;
+
+// Onbekende vraag of geen gestarte quiz: opnieuw beginnen
+if (!isset($questions[$q], $_SESSION['volgorde'][$q])) {
+    header("Location: quiz.php");
+    exit();
+}
+
+// Opgeslagen volgorde toepassen op de huidige vraag
+$current = $questions[$q];
+$volgorde = $_SESSION['volgorde'][$q];
+$current['options'] = array_map(fn($index) => $questions[$q]['options'][$index], $volgorde);
+$current['correct'] = array_search($questions[$q]['correct'], $volgorde);
 
 /* ------------------------------ Form handling (POST → REDIRECT) ------------------------------ */
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (isset($_POST['answer'])) {
         $answer = intval($_POST['answer']);
-        $time_taken = intval($_POST['time_taken'] ?? 30);
+        $time_taken = max(0, intval($_POST['time_taken'] ?? 30));
 
-        if ($answer == $questions[$q]['correct']) {
-            // Base score + time bonus (faster = more points)
-            $time_bonus = max(0, 30 - $time_taken); // 0-30 bonus points
-            $_SESSION['score'] += 2 + floor($time_bonus / 3);
-        } elseif ($answer === -1) {
-            // Timeout - no points
-            $_SESSION['score'] += 0;
+        // Elke vraag telt één keer mee, ook als iemand teruggaat in de browser
+        if (!isset($_SESSION['punten'][$q])) {
+            $punten = 0;
+            if ($answer === $current['correct']) {
+                // Base score + time bonus (faster = more points)
+                $time_bonus = max(0, 30 - $time_taken);
+                $punten = 2 + intdiv($time_bonus, 3);
+            }
+            $_SESSION['punten'][$q] = $punten;
         }
-        // Wrong answer - no points added
 
         $next = $q + 1;
         if ($next >= $total) {
@@ -397,7 +427,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$current = $questions[$q];
 $progress = (($q + 1) / $total) * 100;
 ?> 
 
@@ -405,6 +434,7 @@ $progress = (($q + 1) / $total) * 100;
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HBO-ICT School | Studiequiz</title>
 
     <!-- Bootstrap + Icons -->
@@ -523,11 +553,15 @@ $progress = (($q + 1) / $total) * 100;
     </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     let timer = 30;
     let timerInterval;
     let selectedAnswer = null;
     let correctAnswer = null;
+    <?php if ($q === 0): ?>
+    localStorage.setItem('quizStreak', '0'); // Nieuwe quiz, nieuwe reeks
+    <?php endif; ?>
     let streak = parseInt(localStorage.getItem('quizStreak') || '0');
     let startTime = Date.now();
 
@@ -543,11 +577,11 @@ $progress = (($q + 1) / $total) * 100;
             // Change color based on time remaining
             const timerEl = document.getElementById('timer');
             if (timer <= 10) {
-                timerEl.className = 'fw-bold text-black';
+                timerEl.className = 'fw-bold';
             } else if (timer <= 20) {
-                timerEl.className = 'fw-bold text-black';
+                timerEl.className = 'fw-bold';
             } else {
-                timerEl.className = 'fw-bold text-black';
+                timerEl.className = 'fw-bold';
             }
 
             if (timer <= 0) {

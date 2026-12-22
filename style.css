@@ -1,14 +1,17 @@
 :root {
-    --primary: #2a4058;
-    --primary-soft: #4e6c8d;
-    --secondary: #a36e3d;
-    --text: #2e2a23;
-    --muted: #6b6458;
-    --surface: #fbf4e9;
-    --surface-soft: #f7ede0;
-    --background: #f8f3ec;
-    --border: rgba(121, 108, 92, 0.16);
-    --shadow: rgba(44, 50, 63, 0.08);
+    --bs-body-color: var(--text);
+    --bs-body-bg: var(--background);
+    --primary: #7fe0a7;
+    --primary-soft: #a5ebc2;
+    --secondary: #f0c75e;
+    --text: #e6ede9;
+    --muted: #a0ada6;
+    --surface: #1a201d;
+    --surface-soft: #29332e;
+    --background: #101412;
+    --on-primary: #0c1a12;
+    --border: rgba(255, 255, 255, 0.16);
+    --shadow: rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -24,32 +27,14 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: radial-gradient(circle at top left, #ebdfd2, #f0e2d7 35%, var(--background) 100%);
+    background: var(--background);
     color: var(--text);
     position: relative;
     overflow-x: hidden;
 }
 
-body::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 20% 20%, rgba(163, 110, 61, 0.16), transparent 22%),
-                radial-gradient(circle at 80% 30%, rgba(46, 62, 88, 0.12), transparent 28%);
-    pointer-events: none;
-}
-
-body::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(255,255,250,0.25), rgba(255,255,250,0.20));
-    pointer-events: none;
-}
-
 .app-body {
     min-height: 100vh;
-    background: transparent;
 }
 
 .container {
@@ -57,7 +42,7 @@ body::after {
 }
 
 .navbar {
-    background: rgba(255, 255, 250, 0.92);
+    background: var(--surface);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
 }
@@ -82,7 +67,7 @@ body::after {
 .landing-card,
 .quiz-card,
 .result-card {
-    background: linear-gradient(180deg, var(--surface-soft), var(--surface));
+    background: var(--surface);
     border-radius: 1.5rem;
     border: 1px solid var(--border);
     box-shadow: 0 22px 60px var(--shadow);
@@ -93,7 +78,7 @@ body::after {
 }
 
 .main-hero .hero-content {
-    background: rgba(255, 247, 241, 0.96);
+    background: var(--surface);
     backdrop-filter: blur(10px);
     padding: 2rem;
     border-radius: 1.25rem;
@@ -108,7 +93,7 @@ body::after {
 }
 
 .section-subtitle {
-    color: #4f4338;
+    color: var(--muted);
     font-size: 1.03rem;
     line-height: 1.8;
 }
@@ -122,11 +107,11 @@ body::after {
 
 .landing-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 28px 68px rgba(44, 50, 63, 0.12);
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.45);
 }
 
 .landing-card:nth-of-type(even) {
-    background: linear-gradient(180deg, #fbf5eb, #f8f1e4);
+    background: var(--surface);
 }
 
 .landing-card h2,
@@ -189,16 +174,16 @@ body::after {
 
 .start-btn,
 .btn-primary {
-    background: linear-gradient(135deg, rgba(163, 110, 61, 0.95), rgba(42, 64, 88, 0.95));
-    color: #fff !important;
+    background: var(--primary);
+    color: var(--on-primary) !important;
     border: none;
-    box-shadow: 0 14px 28px rgba(42, 64, 88, 0.2);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
 }
 
 .btn-outline-primary {
-    border-color: rgba(42, 64, 88, 0.16);
+    border-color: var(--primary);
     color: var(--primary);
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--surface);
 }
 
 .start-btn:hover,
@@ -206,7 +191,7 @@ body::after {
 .btn-outline-primary:hover,
 .pulse-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 34px rgba(42, 64, 88, 0.23);
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.35);
 }
 
 .pulse-btn {
@@ -214,8 +199,8 @@ body::after {
 }
 
 @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(163, 110, 61, 0.2); }
-    50% { box-shadow: 0 0 0 18px rgba(163, 110, 61, 0.08); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(127, 224, 167, 0.3); }
+    50% { box-shadow: 0 0 0 18px rgba(127, 224, 167, 0); }
 }
 
 .fade-in-up {
@@ -232,9 +217,9 @@ body::after {
     transition: all 0.25s ease;
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(121, 108, 92, 0.22);
-    background: linear-gradient(180deg, #fff7ed, #f2e4d6);
-    color: #2f2b24;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
     font-weight: 600;
     padding: 1rem 1.2rem;
     border-radius: 1rem;
@@ -242,17 +227,17 @@ body::after {
 
 .btn-answer:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(42, 64, 88, 0.14);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
 }
 
 .btn-answer.correct-answer {
-    background-color: #e8f3e7 !important;
-    border-color: #2e7d32 !important;
+    background-color: #1d4a2c !important;
+    border-color: #7fe0a7 !important;
 }
 
 .btn-answer.wrong-answer {
-    background-color: #f9ecec !important;
-    border-color: #b02a37 !important;
+    background-color: #5a2328 !important;
+    border-color: #ff8f98 !important;
 }
 
 .btn-answer::before {
@@ -262,7 +247,7 @@ body::after {
     left: -120%;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
     transition: left 0.5s ease;
 }
 
@@ -277,8 +262,8 @@ body::after {
     gap: 0.5rem;
     padding: 0.7rem 1rem;
     border-radius: 999px;
-    border: 1px solid rgba(121, 108, 92, 0.16);
-    background: rgba(255, 250, 243, 0.92);
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
 }
 
 .timer-container {
@@ -286,8 +271,8 @@ body::after {
 }
 
 .streak-container {
-    background: linear-gradient(135deg, #fff3db, #f5ece4);
-    color: #4f4030;
+    background: var(--surface-soft);
+    color: var(--text);
     font-weight: 600;
 }
 
@@ -313,14 +298,20 @@ body::after {
 .quiz-progress {
     height: 1rem;
     border-radius: 999px;
-    background-color: rgba(121, 108, 92, 0.12);
+    background-color: var(--surface-soft);
     overflow: hidden;
 }
 
 .quiz-progress .progress-bar {
+    height: 100%;
+    background-color: var(--secondary) !important;
     border-radius: 999px;
     transition: width 0.6s ease;
-    background: linear-gradient(90deg, rgba(163, 110, 61, 0.9), rgba(42, 64, 88, 0.95));
+}
+
+/* Ruimte voor de navigatie bovenaan */
+.result-page {
+    padding-top: 5.5rem;
 }
 
 .result-card {
@@ -332,14 +323,14 @@ body::after {
     width: 130px;
     height: 130px;
     border-radius: 50%;
-    border: 4px solid rgba(42, 64, 88, 0.24);
+    border: 4px solid var(--primary);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
     margin: 0 auto;
     color: var(--primary);
-    background: #fffbf4;
+    background: var(--surface-soft);
 }
 
 .score-value {
@@ -391,7 +382,7 @@ body::after {
     position: absolute;
     width: 120px;
     height: 120px;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.12);
     border-radius: 50%;
     pointer-events: none;
     transform: translate(-50%, -50%) scale(0);
@@ -411,22 +402,64 @@ body::after {
 }
 
 .glow-card {
-    box-shadow: 0 30px 80px rgba(42, 64, 88, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--border);
 }
 
 .overlay-gradient {
-    background: radial-gradient(circle at top center, rgba(163, 110, 61, 0.10), transparent 10%),
-                radial-gradient(circle at bottom right, rgba(42, 64, 88, 0.08), transparent 14%);
+    background: var(--background);
 }
 
 .site-footer {
-    color: #5d5143;
-    background: rgba(255, 250, 244, 0.96);
-    border-top: 1px solid rgba(121, 108, 92, 0.16);
+    color: var(--muted);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
 }
 
 .site-footer p {
     margin-bottom: 0.35rem;
+}
+
+/* Bootstrap-kleuren aanpassen aan het donkere thema */
+.text-primary {
+    color: var(--secondary) !important;
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.text-danger {
+    color: #ff8f98 !important;
+}
+
+.text-success {
+    color: var(--primary) !important;
+}
+
+.bg-primary,
+.bg-primary-subtle {
+    background-color: var(--surface-soft) !important;
+    color: var(--text) !important;
+}
+
+.start-btn i,
+.btn-primary i {
+    color: inherit;
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+}
+
+.btn-answer:hover {
+    color: var(--text);
+    border-color: var(--primary);
+}
+
+.navbar-toggler {
+    background: var(--primary);
 }
 
 @media (max-width: 768px) {

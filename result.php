@@ -1,15 +1,26 @@
 <?php
 session_start();
-$score = $_SESSION["score"] ?? 0;
+$punten = $_SESSION["punten"] ?? [];
+$total = $_SESSION["total"] ?? 0;
+$score = array_sum($punten);
+$goed = count(array_filter($punten)); // goede antwoorden leveren altijd punten op
+$percentage = $total > 0 ? round($goed / $total * 100) : 0;
+$klaar = $total > 0 && count($punten) >= $total;
 
-/* ------------------------------ New scoring logic ------------------------------ */
-if ($score >= 30) {
+/* ------------------------------ Uitslag op basis van het percentage goede antwoorden ------------------------------ */
+if (!$klaar) {
+    $title = "Je hebt de quiz nog niet afgemaakt";
+    $text = "Beantwoord eerst alle vragen om jouw resultaat te bekijken.";
+    $icon = "bi-info-circle";
+    $color = "primary";
+    $celebrate = false;
+} elseif ($percentage >= 75) {
     $title = "HBO-ICT past perfect bij jou!";
     $text = "Je hebt een sterke interesse in ICT en technologie. Deze studie sluit waarschijnlijk heel goed aan bij wie jij bent.";
     $icon = "bi-check-circle-fill";
     $color = "success";
     $celebrate = true;
-} elseif ($score >= 15) {
+} elseif ($percentage >= 50) {
     $title = "ICT kan bij je passen";
     $text = "Je hebt interesse in ICT, maar misschien wil je nog verder onderzoeken welke richting het beste bij je past.";
     $icon = "bi-lightbulb-fill";
@@ -27,6 +38,7 @@ if ($score >= 30) {
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HBO-ICT School | Resultaten</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
@@ -34,7 +46,7 @@ if ($score >= 30) {
 </head>
 <body class="app-body">
 
-<div class="overlay-gradient d-flex justify-content-center align-items-center min-vh-100">
+<div class="overlay-gradient d-flex flex-column justify-content-center align-items-center min-vh-100 result-page">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-6">
@@ -81,6 +93,10 @@ if ($score >= 30) {
                         <?php echo $text; ?>
                     </p>
 
+                    <?php if ($klaar): ?>
+                        <p class="fw-bold mb-4"><?php echo $goed; ?> van de <?php echo $total; ?> vragen goed (<?php echo $percentage; ?>%)</p>
+                    <?php endif; ?>
+
                     <div class="score-circle mx-auto mb-4 border-<?php echo $color; ?>">
                         <span class="score-value" id="scoreValue"><?php echo $score; ?></span>
                         <span class="score-label">score</span>
@@ -91,7 +107,7 @@ if ($score >= 30) {
                     </p>
 
                     <div class="d-flex justify-content-center gap-3 flex-wrap">
-                        <a href="index.php" class="btn btn-outline-primary px-4">
+                        <a href="quiz.php" class="btn btn-outline-primary px-4">
                             <i class="bi bi-arrow-repeat me-1"></i>Quiz opnieuw doen
                         </a>
                         <a href="https://www.google.com/search?q=studiekeuze+ict" target="_blank" class="btn btn-primary px-4">

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kleurenpaletten | HBO-ICT School</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #ececec; color: #1c1c1c; font: 16px/1.5 "Inter", system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { margin: 0 0 4px; font-size: 1.9rem; line-height: 1.2; }
+h2 { margin: 0; font-size: 1.35rem; }
+.intro { margin: 0 0 28px; max-width: 65ch; color: #505050; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #1c1c1c; outline-offset: 2px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.palette { display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; }
+.palette.chosen { outline: 3px solid #1c1c1c; }
+.info { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 16px; }
+.info h3 { margin: 0; font-size: 1.1rem; }
+.info p { margin: 0; font-size: .92rem; color: #505050; flex: 1; }
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.swatches span { display: block; height: 36px; border-radius: 6px; border: 1px solid rgba(0,0,0,.14); }
+.swatches code { display: block; margin-top: 3px; font-size: .64rem; color: #505050; }
+.view { padding: 9px 14px; border: 1px solid #1c1c1c; border-radius: 8px; background: #fff; color: #1c1c1c; font-weight: 600; }
+.view:hover, .chosen .view { background: #1c1c1c; color: #fff; }
+
+/* Klein voorbeeld van de site */
+.mock { padding: 14px; background: var(--bg); color: var(--text); font-size: .8rem; }
+.mock-nav { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.mock-nav b { color: var(--primary); }
+.mock-title { font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
+.mock-sub { margin: 4px 0 12px; color: var(--muted); }
+.mock-btn { display: inline-block; padding: 7px 15px; border-radius: 99px; background: var(--btn); color: var(--btn-text); font-weight: 700; }
+.mock-card { margin: 14px 0 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.mock-card b { color: var(--primary); font-size: .92rem; }
+.mock-card i { color: var(--accent); margin-right: 6px; }
+.mock-answer { padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); font-weight: 600; }
+.mock-bar { height: 7px; margin-top: 10px; border-radius: 9px; background: var(--soft); overflow: hidden; }
+.mock-bar span { display: block; width: 60%; height: 100%; background: var(--accent); }
+
+/* Voorbeeld op de echte site */
+#live { margin-top: 44px; scroll-margin-top: 12px; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { padding: 7px 13px; border: 1px solid #b5b5b5; border-radius: 8px; background: #fff; color: #1c1c1c; }
+.tabs button[aria-pressed=true] { background: #1c1c1c; border-color: #1c1c1c; color: #fff; }
+iframe { display: block; width: 100%; height: 80vh; min-height: 520px; border: 1px solid #b5b5b5; border-radius: 12px; background: #fff; }
+#melding { padding: 14px 16px; margin: 0 0 12px; background: #fff; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+    <h1>Kies een kleurenpalet</h1>
+    <p class="intro">Klik op ‘Bekijk op de site’ om een palet op jullie echte pagina's te zien. Er verandert nog niets aan de site zelf.</p>
+
+    <div class="grid" id="grid"></div>
+
+    <section id="live">
+        <div class="bar">
+            <h2>Op de site: <span id="naam"></span></h2>
+            <div class="tabs" id="paginas"></div>
+        </div>
+        <div class="bar"><div class="tabs" id="keuzes"></div></div>
+        <p id="melding" hidden>Dit voorbeeld werkt alleen via de server. Start <code>php -S localhost:8000</code> en open <code>http://localhost:8000/paletten.html</code>.</p>
+        <iframe id="frame" title="Voorbeeld van de website"></iframe>
+    </section>
+</main>
+
+<script>
+const paletten = [
+    { id: 'huidig', naam: '1. Oude kleuren', uitleg: 'De eerste kleuren van de site: donkerblauw met bruin.',
+      primary: '#2a4058', accent: '#a36e3d', bg: '#fffefc', surface: '#fbf4e9', soft: '#f2e4d6', text: '#2e2a23', muted: '#6b6458', btn: 'linear-gradient(135deg, #a36e3d, #2a4058)', btnText: '#ffffff' },
+    { id: 'kobalt', naam: '2. Kobalt en rood', uitleg: 'Fris en zakelijk, met rood als opvallend accent.',
+      primary: '#1d3fbb', accent: '#d63d22', bg: '#f1f4fc', surface: '#ffffff', soft: '#e0e7fa', text: '#182036', muted: '#535d78', btn: '#1d3fbb', btnText: '#ffffff' },
+    { id: 'bos', naam: '3. Bosgroen en roest', uitleg: 'Rustig en natuurlijk, met een warm accent.',
+      primary: '#1f4d3a', accent: '#b3522a', bg: '#f0f5ef', surface: '#ffffff', soft: '#dfeade', text: '#1b2620', muted: '#526158', btn: '#1f4d3a', btnText: '#ffffff' },
+    { id: 'petrol', naam: '4. Petrol en koraal', uitleg: 'Modern en vriendelijk, met koraalrode knoppen.',
+      primary: '#0f5c63', accent: '#c2412d', bg: '#edf6f6', surface: '#ffffff', soft: '#d6eaea', text: '#14282a', muted: '#4c6365', btn: '#c2412d', btnText: '#ffffff' },
+    { id: 'aubergine', naam: '5. Aubergine en oker', uitleg: 'Opvallender en creatiever dan een standaard schoolsite.',
+      primary: '#5a2350', accent: '#a36a08', bg: '#f8f2f6', surface: '#ffffff', soft: '#eedfea', text: '#2a1826', muted: '#6a5565', btn: '#5a2350', btnText: '#ffffff' },
+    { id: 'geel', naam: '6. Zwart en geel', uitleg: 'Veel contrast en heel duidelijke knoppen.',
+      primary: '#161616', accent: '#8f6b00', bg: '#f5f5f3', surface: '#ffffff', soft: '#fff0ad', text: '#161616', muted: '#5a5a56', btn: '#ffd21f', btnText: '#161616' },
+    { id: 'nacht', naam: '7. Middernacht (donker)', uitleg: 'Donkerblauw met lichte tekst en oranje knoppen.',
+      primary: '#a9c7ff', accent: '#ffb454', bg: '#0f1626', surface: '#182238', soft: '#24345a', text: '#e8edf7', muted: '#a5b0c6', btn: '#ffb454', btnText: '#1c1405', donker: true },
+    { id: 'terminal', naam: '8. Terminal (donker)', uitleg: 'Nu in gebruik. Bijna zwart met groen, zoals een programmeerscherm.',
+      primary: '#7fe0a7', accent: '#f0c75e', bg: '#101412', surface: '#1a201d', soft: '#29332e', text: '#e6ede9', muted: '#a0ada6', btn: '#7fe0a7', btnText: '#0c1a12', donker: true }
+];
+const paginas = [['Home', 'index.php'], ['Vakken', 'vakken.php'], ['Specialisaties', 'specialisaties.php'], ['Quiz', 'quiz.php']];
+
+const $ = id => document.getElementById(id);
+const frame = $('frame');
+const rand = p => p.donker ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.13)';
+let gekozen = paletten[1];
+
+// Deze CSS komt alleen in het voorbeeld, niet in style.css
+function siteCss(p) {
+    return `
+:root { --primary:${p.primary}; --primary-soft:${p.primary}; --secondary:${p.accent}; --text:${p.text}; --muted:${p.muted};
+        --surface:${p.surface}; --surface-soft:${p.surface}; --background:${p.bg}; --border:${rand(p)}; }
+html, body { background:${p.bg} !important; color:${p.text} !important; }
+body::before, body::after { display:none; }
+.navbar { background:${p.surface} !important; }
+.navbar-toggler { background:${p.donker ? '#ffffff' : 'transparent'}; }
+.landing-card, .landing-card:nth-of-type(even), .quiz-card, .result-card, .card-round { background:${p.surface} !important; color:${p.text}; }
+.section-subtitle, .text-muted, .site-footer { color:${p.muted} !important; }
+.text-primary { color:${p.accent} !important; }
+.start-btn, .btn-primary { background:${p.btn} !important; color:${p.btnText} !important; }
+.start-btn i, .btn-primary i { color:inherit !important; }
+.btn-outline-primary { background:${p.surface}; color:${p.primary}; border-color:${p.primary}; }
+.btn-answer { background:${p.soft}; color:${p.text}; border-color:${rand(p)}; }
+.btn-answer:hover { color:${p.text}; border-color:${p.primary}; }
+.btn-answer.correct-answer { background:${p.donker ? '#1d4a2c' : '#d9f0da'} !important; }
+.btn-answer.wrong-answer { background:${p.donker ? '#5a2328' : '#f9dcdc'} !important; }
+.timer-container, .streak-container { background:${p.soft}; color:${p.text}; border-color:${rand(p)}; }
+.timer-container .text-warning { color:${p.text} !important; }
+.quiz-progress { background:${p.soft}; }
+.quiz-progress .progress-bar { background:${p.accent} !important; }
+.bg-primary, .bg-primary-subtle { background:${p.soft} !important; color:${p.text} !important; }
+.score-circle { background:${p.soft}; color:${p.primary}; border-color:${p.primary}; }
+.site-footer { background:${p.surface}; border-color:${rand(p)}; }`;
+}
+
+function kleurSite() {
+    let doc = null;
+    try { doc = frame.contentDocument; } catch (e) {}
+    if (location.protocol === 'file:' || !doc || !doc.head) return;
+    let stijl = doc.getElementById('palet-voorbeeld');
+    if (!stijl) {
+        stijl = doc.createElement('style');
+        stijl.id = 'palet-voorbeeld';
+        doc.head.appendChild(stijl);
+    }
+    stijl.textContent = siteCss(gekozen);
+    const huidig = frame.contentWindow.location.pathname.split('/').pop();
+    document.querySelectorAll('#paginas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.url === huidig));
+}
+
+function kies(p) {
+    gekozen = p;
+    $('naam').textContent = p.naam;
+    document.querySelectorAll('.palette').forEach(e => e.classList.toggle('chosen', e.dataset.id === p.id));
+    document.querySelectorAll('#keuzes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id));
+    history.replaceState(null, '', '#' + p.id);
+    kleurSite();
+}
+
+paletten.forEach(p => {
+    const kaart = document.createElement('article');
+    kaart.className = 'palette';
+    kaart.dataset.id = p.id;
+    kaart.innerHTML = `
+        <div class="mock" style="--primary:${p.primary};--accent:${p.accent};--bg:${p.bg};--surface:${p.surface};--soft:${p.soft};--text:${p.text};--muted:${p.muted};--btn:${p.btn};--btn-text:${p.btnText};--border:${rand(p)}">
+            <div class="mock-nav"><b>HBO-ICT School</b><span>Vakken &nbsp; Quiz</span></div>
+            <div class="mock-title">Welkom bij de HBO-ICT School</div>
+            <div class="mock-sub">Ontdek onze opleiding en de campus.</div>
+            <span class="mock-btn">Start de quiz</span>
+            <div class="mock-card"><b><i class="bi bi-shield-lock"></i>Cybersecurity</b><br>Bescherm systemen tegen aanvallen.</div>
+            <div class="mock-answer">Structured Query Language</div>
+            <div class="mock-bar"><span></span></div>
+        </div>
+        <div class="info">
+            <h3>${p.naam}</h3>
+            <p>${p.uitleg}</p>
+            <div class="swatches">${[p.primary, p.accent, p.bg, p.soft, p.text].map(k => `<div><span style="background:${k}"></span><code>${k}</code></div>`).join('')}</div>
+            <button class="view" type="button">Bekijk op de site</button>
+        </div>`;
+    kaart.querySelector('.view').onclick = () => { kies(p); $('live').scrollIntoView({ behavior: 'smooth' }); };
+    $('grid').appendChild(kaart);
+
+    const knop = document.createElement('button');
+    knop.type = 'button';
+    knop.dataset.id = p.id;
+    knop.textContent = p.naam;
+    knop.onclick = () => kies(p);
+    $('keuzes').appendChild(knop);
+});
+
+paginas.forEach(([naam, url]) => {
+    const knop = document.createElement('button');
+    knop.type = 'button';
+    knop.dataset.url = url;
+    knop.textContent = naam;
+    knop.onclick = () => { frame.src = url; };
+    $('paginas').appendChild(knop);
+});
+
+frame.addEventListener('load', kleurSite);
+kies(paletten.find(p => '#' + p.id === location.hash) || gekozen);
+if (location.protocol === 'file:') { $('melding').hidden = false; frame.hidden = true; }
+else frame.src = 'index.php';
+</script>
+</body>
+</html>
